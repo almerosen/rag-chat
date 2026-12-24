@@ -102,6 +102,10 @@ ${context}`;
             documentId: chunk.documentId,
             documentTitle: chunk.documentTitle,
             similarity: chunk.similarity,
+            excerpt:
+              chunk.content.length > 140
+                ? `${chunk.content.slice(0, 140).trim()}…`
+                : chunk.content,
           })),
         });
 

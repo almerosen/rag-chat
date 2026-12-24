@@ -4,10 +4,11 @@ export interface Source {
   documentId: string;
   documentTitle: string;
   similarity: number;
+  excerpt: string;
 }
 
 export type ChatUIMessage = UIMessage<
-  never,
+  { createdAt: number },
   {
     sources: Source[];
   }
