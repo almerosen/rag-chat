@@ -36,7 +36,7 @@ The RAG pipeline works in two phases:
 
 - **Custom chunking instead of LangChain.** Recursive character splitting with configurable overlap was implemented from scratch rather than using `LangChain.js`'s `RecursiveCharacterTextSplitter`, to keep the dependency surface minimal and to be able to fully explain the chunking strategy.
 - **Deterministic guardrail against hallucination.** Early versions relied on prompt instructions alone ("only answer from context") — this was not reliable enough in testing, since the model would sometimes still answer from general knowledge when no relevant context was found. The fix: retrieval results are checked in code, and the model is never invoked at all when no chunk clears the similarity threshold.
-- **Similarity threshold tuning.** The minimum cosine similarity threshold (currently `0.5`) was tuned empirically against real queries. Lower thresholds let in weakly-related chunks that caused inconsistent behavior (sources shown, but the model still declining to answer). This is an inherent trade-off in embedding-based retrieval, not fully eliminable with a single numeric threshold.
+- **Similarity threshold tuning.** The minimum cosine similarity threshold (currently `0.35`) was tuned empirically against real queries. Lower thresholds let in weakly-related chunks that caused inconsistent behavior (sources shown, but the model still declining to answer). This is an inherent trade-off in embedding-based retrieval, not fully eliminable with a single numeric threshold.
 - **Batched vector writes.** Chunk embeddings are written in a single batched `UPDATE` query (via `Prisma.sql`/`Prisma.join`) instead of one query per chunk, reducing database round-trips.
 
 ## Getting started
@@ -92,5 +92,4 @@ npm test
 
 - **No persistent chat history.** Conversations live only in client-side React state and are lost on page reload. Adding persistence would require a `Conversation`/`Message` schema and, to scope history per user, authentication (e.g. Auth.js) — deliberately left out of the current scope.
 - **Text/Markdown input only.** PDF upload is not yet supported.
-- **No document management UI.** Uploaded documents can't currently be listed, viewed, or deleted from the interface.
 - **Single-user.** There is no auth layer; all uploaded documents are globally shared.

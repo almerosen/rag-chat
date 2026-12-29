@@ -3,6 +3,7 @@
 import { Prisma } from "../generated/prisma/client";
 import { prisma } from "@/lib/db";
 import { chunkText } from "@/lib/chunking";
+import { revalidatePath } from "next/cache";
 import { generateEmbeddings } from "@/lib/embeddings";
 import { uploadDocumentSchema } from "@/lib/validations/document";
 
@@ -86,6 +87,8 @@ export async function uploadDocument(
       },
     );
 
+    revalidatePath("/documents");
+
     return {
       success: true,
       message: `Skapade dokument "${document.title}" med ${document.chunks.length} chunks och embeddings.`,
@@ -97,4 +100,18 @@ export async function uploadDocument(
       error: "Något gick fel vid uppladdningen. Försök igen.",
     };
   }
+}
+
+export async function deleteDocument(
+  id: string,
+): Promise<{ success: boolean }> {
+  try {
+    await prisma.document.deleteMany({ where: { id } });
+  } catch (error) {
+    console.error("Failed to delete document", error);
+    return { success: false };
+  }
+
+  revalidatePath("/documents");
+  return { success: true };
 }
